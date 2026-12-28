@@ -165,9 +165,17 @@ button:focus-visible {
   color: var(--orange-light);
 }
 
+.task,
+.moving {
+  padding: 10px 12px;
+}
+
 .task {
   min-height: 58px;
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   background: var(--card);
   border-radius: 8px;
   font-size: 0.85rem;
@@ -182,7 +190,6 @@ button:focus-visible {
   display: grid;
   place-items: center start;
   overflow: hidden;
-  padding: 10px 12px;
   background: var(--orange);
   color: var(--sea);
   font-weight: 600;
