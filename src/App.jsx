@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
-
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+import { supabase } from "./supabase";
+import Auth from "./Auth";
 
 export default function App() {
-  const [status, setStatus] = useState("Checking...");
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!url || !key) {
-      setStatus("❌ URL or key is missing in .env.local");
-      return;
-    }
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setLoading(false);
+    });
 
-    fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
-      .then((res) =>
-        setStatus(
-          res.ok
-            ? "✅ Connected to Supabase"
-            : `❌ Supabase returned error ${res.status}. Check your URL and key.`
-        )
-      )
-      .catch(() => setStatus("❌ Could not reach Supabase. Check your URL."));
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  return <h1>{status}</h1>;
+  if (loading) return <p>Loading...</p>;
+  if (!session) return <Auth />;
+
+  return (
+    <main>
+      <h1>Welcome, {session.user.user_metadata.full_name || session.user.email}</h1>
+      <button onClick={() => supabase.auth.signOut()}>Log out</button>
+    </main>
+  );
 }
