@@ -352,3 +352,19 @@ select { font: inherit; padding: 11px 12px; border-radius: 8px; background: #012
 select { font: inherit; padding: 11px 12px; border-radius: 8px; background: #01243b; color: #dbf4fc; border: 1px solid #1d5275; }
 .home ul { list-style: none; padding: 0; }
 .home li { margin-bottom: 10px; padding: 12px; background: #0d4266; border-radius: 8px; }
+
+body main.home { width: calc(100% - 32px) !important; max-width: 1000px !important; }
+.board { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 28px; }
+.board > div { min-width: 0; padding: 12px; background: #01243b; border: 1px solid #1d5275; border-radius: 12px; }
+.board h2 { font-size: 1.1rem; color: #ff9a55; }
+.board li { overflow-wrap: anywhere; }
+@media (min-width: 700px) {
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+main.home > button { margin-top: 16px; }
+.board li p { font-size: 0.9rem; }
+
+.board details { margin-top: 10px; }
+.board summary { cursor: pointer; }
+.board details input { min-width: 0; width: 100%; }

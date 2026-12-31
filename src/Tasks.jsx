@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import Comments from "./Comments";
+
+const columns = [
+  ["todo", "To Do"],
+  ["doing", "Doing"],
+  ["done", "Done"],
+];
 
 export default function Tasks({ profile }) {
   const isLead = profile.role === "lead";
@@ -21,16 +28,27 @@ export default function Tasks({ profile }) {
 
   useEffect(() => {
     loadTasks();
-    if (isLead) {
-      supabase
-        .from("profiles")
-        .select("id, full_name")
-        .then(({ data, error }) => {
-          if (error) setError(error.message);
-          else setPeople(data);
-        });
-    }
-  }, [isLead, loadTasks]);
+
+    const channel = supabase
+      .channel("tasks-board")
+      .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, loadTasks)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadTasks]);
+
+  useEffect(() => {
+    if (!isLead) return;
+    supabase
+      .from("profiles")
+      .select("id, full_name")
+      .then(({ data, error }) => {
+        if (error) setError(error.message);
+        else setPeople(data);
+      });
+  }, [isLead]);
 
   async function addTask(e) {
     e.preventDefault();
@@ -43,6 +61,13 @@ export default function Tasks({ profile }) {
     setAssignee("");
     setDeadline("");
     loadTasks();
+  }
+
+  async function moveTask(id, status) {
+    setError("");
+    const { error } = await supabase.from("tasks").update({ status }).eq("id", id);
+    if (error) setError(error.message);
+    else loadTasks();
   }
 
   return (
@@ -72,17 +97,33 @@ export default function Tasks({ profile }) {
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      <h2>{isLead ? "All tasks" : "Your tasks"}</h2>
-      {tasks.length === 0 && <p>No tasks yet.</p>}
-      <ul>
-        {tasks.map((t) => (
-          <li key={t.id}>
-            <strong>{t.title}</strong>
-            <br />
-            {t.assignee?.full_name || "Unnamed"}, due {t.deadline}
-          </li>
+      <div className="board">
+        {columns.map(([status, label]) => (
+          <div key={status}>
+            <h2>{label}</h2>
+            <ul>
+              {tasks
+                .filter((t) => t.status === status)
+                .map((t) => (
+                  <li key={t.id}>
+                    <strong>{t.title}</strong>
+                    <p>{t.assignee?.full_name || "Unnamed"}, due <span style={{ whiteSpace: "nowrap" }}>{t.deadline}</span></p>
+                    <select
+                      aria-label={`Status of ${t.title}`}
+                      value={t.status}
+                      onChange={(e) => moveTask(t.id, e.target.value)}
+                    >
+                      {columns.map(([value, name]) => (
+                        <option key={value} value={value}>{name}</option>
+                      ))}
+                    </select>
+                    <Comments taskId={t.id} />
+                  </li>
+                ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
