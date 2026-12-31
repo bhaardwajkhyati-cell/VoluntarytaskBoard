@@ -385,3 +385,34 @@ body main.home { margin: 24px auto; }
 .reminders p { margin: 8px 0 0; }
 .leaderboard ol { padding-left: 24px; }
 .home .leaderboard li { display: list-item; }
+
+.reminders { margin-top: 20px; padding: 14px; border: 1px solid #f16f1b; border-radius: 10px; }
+.reminders p { margin: 8px 0 0; }
+.leaderboard ol { padding-left: 24px; }
+.home .leaderboard li { display: list-item; }
+
+/* Professional dashboard layout */
+body main.home { max-width: 1120px !important; padding: 0; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none; }
+.home h1 { margin: 0 0 20px; font-size: 1.6rem; }
+
+.home section > form,
+.home .dashboard,
+.home .leaderboard { padding: 20px; background: #032d48; border: 1px solid #1d5275; border-radius: 12px; }
+
+.home section > form { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: end; }
+@media (min-width: 800px) {
+  .home section > form { grid-template-columns: 2fr 1.2fr 1fr auto; }
+}
+.home input, .home select { min-width: 0; height: 44px; padding: 0 12px; }
+.home button { height: 44px; box-shadow: none !important; }
+
+.home .dashboard { margin-top: 16px; }
+.stats p { background: #01243b; border: 1px solid #1d5275; }
+.stats b { font-size: 1.6rem; }
+progress { height: 8px; }
+
+.home .reminders { margin-top: 16px; background: #032d48; border-color: #1d5275; border-left: 4px solid #f16f1b; }
+.home .board { margin-top: 16px; }
+.board > div { background: #032d48; min-height: 220px; }
+.home .leaderboard { margin-top: 16px; }
+.leaderboard h2 { margin-top: 0; font-size: 1.1rem; }
