@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import Reminders from "./Reminders";
+import Leaderboard from "./Leaderboard";
 import Dashboard from "./Dashboard";
 import Comments from "./Comments";
 
@@ -99,6 +101,7 @@ export default function Tasks({ profile }) {
       {error && <p className="error" role="alert">{error}</p>}
 
       <Dashboard tasks={tasks} />
+      <Reminders tasks={tasks} />
       <div className="board">
         {columns.map(([status, label]) => (
           <div key={status}>
@@ -126,6 +129,7 @@ export default function Tasks({ profile }) {
           </div>
         ))}
       </div>
+      <Leaderboard tasks={tasks} />
     </section>
   );
 }
