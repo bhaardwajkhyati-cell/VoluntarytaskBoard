@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
+import Dashboard from "./Dashboard";
 import Comments from "./Comments";
 
 const columns = [
@@ -97,6 +98,7 @@ export default function Tasks({ profile }) {
 
       {error && <p className="error" role="alert">{error}</p>}
 
+      <Dashboard tasks={tasks} />
       <div className="board">
         {columns.map(([status, label]) => (
           <div key={status}>
