@@ -39,21 +39,29 @@ export default function App() {
   if (!session) return <Auth />;
 
   return (
-    <main className="home">
-      {error && <p className="error">{error}</p>}
-      {!profile && !error && <p>Loading your profile...</p>}
-      {profile && (
-        <>
-          <h1>Welcome, {profile.full_name || session.user.email}</h1>
-          <p>
-            {profile.role === "lead"
-              ? "You are a domain lead. You'll create and assign tasks here."
-              : "You are a volunteer. Your assigned tasks will appear here."}
-          </p>
-        </>
-      )}
-      {profile && <Tasks profile={profile} />}
-      <button onClick={() => supabase.auth.signOut()}>Log out</button>
-    </main>
+    <div className="app">
+      <nav className="navbar">
+        <strong>Volunteer Task Board</strong>
+        <div>
+          {profile && (
+            <span>
+              {profile.full_name || session.user.email} ({profile.role === "lead" ? "Lead" : "Volunteer"})
+            </span>
+          )}
+          <button onClick={() => supabase.auth.signOut()}>Log out</button>
+        </div>
+      </nav>
+
+      <main className="home">
+        {error && <p className="error">{error}</p>}
+        {!profile && !error && <p>Loading your profile...</p>}
+        {profile && (
+          <>
+            <h1>Welcome, {profile.full_name || session.user.email}</h1>
+            <Tasks profile={profile} />
+          </>
+        )}
+      </main>
+    </div>
   );
 }
